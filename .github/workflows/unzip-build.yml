@@ -2,6 +2,11 @@ name: Build APK from Zip
 
 on:
   workflow_dispatch:
+    inputs:
+      zip_name:
+        description: "Name of the zip in the repo to build"
+        required: true
+        default: "Ava-Merged-All-Save-Fi-GlassTextures.zip"
 
 jobs:
   build:
@@ -12,7 +17,8 @@ jobs:
 
       - name: Extract zip file
         run: |
-          unzip -o Ava-Merged-All-Save-Fi-GlassTextures.zip -d extracted_src
+          rm -rf extracted_src
+          unzip -o "${{ inputs.zip_name }}" -d extracted_src
           find extracted_src -maxdepth 5 -not -path '*/.*'
 
       - name: Set up JDK 17
@@ -58,6 +64,20 @@ jobs:
           else
             gradle assembleDebug --stacktrace
           fi
+
+      # NEW: prints why a phone might reject the APK
+      - name: Verify APK
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          echo "== size =="; ls -l "$APK"; sha256sum "$APK"
+          echo "== zip integrity =="; unzip -tq "$APK"
+          echo "== signature =="; "$BT/apksigner" verify --verbose --print-certs "$APK" || true
+          echo "== badging =="
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdk|native-code|launchable" || true
+          echo "== biggest entries =="
+          unzip -l "$APK" | sort -rn | head -15
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
