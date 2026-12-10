@@ -12,7 +12,7 @@ jobs:
 
       - name: Extract zip file
         run: |
-          unzip -o Ava-Merged-All-Save-Fix.zip -d extracted_src
+          unzip -o Ava-Merged-All-Save-Fi.zip -d extracted_src
           find extracted_src -maxdepth 5 -not -path '*/.*'
 
       - name: Set up JDK 17
