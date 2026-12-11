@@ -6,7 +6,7 @@ on:
       zip_name:
         description: "Name of the zip in the repo to build"
         required: true
-        default: "Ava-Sliced-Line-Brush.zip"
+        default: "Ava-Stage-16E-Per-Stamp-Grain-Variation.zip"
 
 jobs:
   build:
